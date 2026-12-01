@@ -20,48 +20,16 @@ function calcularParcela(total, parcelas) {
 	return total / parcelas;
 }
 
-function simularInvestimento(inicial, aporte, taxa, meses) {
+function calcularSaldoFinal(inicial, aporte, taxa, meses) {
 	let saldo = inicial;
 	for (let mes = 1; mes <= meses; mes++) {
 		saldo = saldo * (1 + taxa / 100) + aporte;
 	}
-
-	const investido = inicial + aporte * meses;
-	return { saldo, investido, rendimento: saldo - investido };
+	return saldo;
 }
 
-function somarDespesas(despesas) {
-	let total = 0;
-	for (const despesa of despesas) {
-		total += despesa.valor;
-	}
-	return total;
-}
-
-function listarDespesas(despesas) {
-	let linhas = "";
-	for (const despesa of despesas) {
-		linhas += `\n- ${despesa.descricao}: ${moeda(despesa.valor)}`;
-	}
-	return linhas;
-}
-
-function pedirDescricao() {
-	let descricao = prompt("Descrição da despesa:");
-	while (descricao === null || descricao.trim() === "") {
-		alert("Informe uma descrição para a despesa.");
-		descricao = prompt("Descrição da despesa:");
-	}
-	return descricao.trim();
-}
-
-function pedirValor() {
-	let valor = lerNumero("Valor da despesa (R$):");
-	while (!(valor > 0)) { // NaN também cai aqui
-		alert("Valor inválido. Informe um número maior que zero.");
-		valor = lerNumero("Valor da despesa (R$):");
-	}
-	return valor;
+function calcularPorPessoa(total, pessoas) {
+	return total / pessoas;
 }
 
 function executarDescontos() {
@@ -105,30 +73,36 @@ function executarInvestimento() {
 		return;
 	}
 
-	const simulacao = simularInvestimento(inicial, aporte, taxa, meses);
-	alert(`Saldo final: ${moeda(simulacao.saldo)}\nTotal investido: ${moeda(simulacao.investido)}\nRendimento obtido: ${moeda(simulacao.rendimento)}`);
+	const saldo = calcularSaldoFinal(inicial, aporte, taxa, meses);
+	const investido = inicial + aporte * meses;
+	alert(`Saldo final: ${moeda(saldo)}\nTotal investido: ${moeda(investido)}\nRendimento obtido: ${moeda(saldo - investido)}`);
 }
 
 function executarDivisor() {
-	const despesas = [];
-	let resposta;
+	let total = 0;
+	let valor;
 
 	do {
-		const descricao = pedirDescricao();
-		const valor = pedirValor();
-		despesas.push({ descricao, valor });
+		valor = lerNumero("Valor da despesa (R$), ou 0 para encerrar:");
+		if (isNaN(valor) || valor < 0) {
+			alert("Valor inválido. Informe um número maior que zero, ou 0 para encerrar.");
+		} else {
+			total += valor;
+		}
+	} while (valor !== 0);
 
-		resposta = prompt("Deseja informar outra despesa? (s/n)");
-	} while (resposta !== null && resposta.trim().toLowerCase() === "s");
-
-	let pessoas = lerNumero("Quantidade de pessoas na divisão:");
-	while (!Number.isInteger(pessoas) || pessoas <= 0) {
-		alert("Quantidade inválida. Informe um número inteiro maior que zero.");
-		pessoas = lerNumero("Quantidade de pessoas na divisão:");
+	if (total === 0) {
+		alert("Nenhuma despesa foi informada.");
+		return;
 	}
 
-	const total = somarDespesas(despesas);
-	alert(`Total das despesas: ${moeda(total)}\nQuantidade de pessoas: ${pessoas}\nValor por pessoa: ${moeda(total / pessoas)}\n\nDetalhamento das despesas:${listarDespesas(despesas)}`);
+	const pessoas = lerNumero("Quantidade de pessoas na divisão:");
+	if (!Number.isInteger(pessoas) || pessoas <= 0) {
+		alert("Quantidade de pessoas inválida. Informe um número inteiro maior que zero.");
+		return;
+	}
+
+	alert(`Total das despesas: ${moeda(total)}\nQuantidade de pessoas: ${pessoas}\nValor por pessoa: ${moeda(calcularPorPessoa(total, pessoas))}`);
 }
 
 function menu() {
